@@ -1,0 +1,148 @@
+import { useState, useMemo } from "react";
+import { Header } from "@/components/Header";
+import { useFlights } from "@/hooks/use-flights";
+import { Calendar } from "@/components/ui/calendar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval } from "date-fns";
+import { Plane, Calendar as CalendarIcon, History, ChevronLeft, ChevronRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function MovementHistory() {
+  const { data: flights, isLoading } = useFlights();
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+
+  const dailyMovements = useMemo(() => {
+    if (!flights) return [];
+    return flights.filter(f => 
+      isSameDay(new Date(f.departureTime), selectedDate) || 
+      isSameDay(new Date(f.arrivalTime), selectedDate)
+    ).sort((a, b) => new Date(a.departureTime).getTime() - new Date(b.departureTime).getTime());
+  }, [flights, selectedDate]);
+
+  const movementCountsByDay = useMemo(() => {
+    if (!flights) return {};
+    const counts: Record<string, number> = {};
+    flights.forEach(f => {
+      const depDate = format(new Date(f.departureTime), "yyyy-MM-dd");
+      const arrDate = format(new Date(f.arrivalTime), "yyyy-MM-dd");
+      counts[depDate] = (counts[depDate] || 0) + 1;
+      if (depDate !== arrDate) {
+        counts[arrDate] = (counts[arrDate] || 0) + 1;
+      }
+    });
+    return counts;
+  }, [flights]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center">
+        <History className="w-12 h-12 text-primary animate-spin" />
+        <p className="mt-4 text-slate-500 font-medium">Loading History...</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+      <Header />
+      <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-8">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-slate-900">Movement History</h1>
+          <p className="text-slate-500">Historical logs of all aircraft movements at Wickenby Aerodrome.</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Calendar Sidebar */}
+          <Card className="lg:col-span-4 border-slate-200 shadow-sm">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center gap-2">
+                <CalendarIcon className="w-5 h-5 text-primary" />
+                Select Date
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(date) => date && setSelectedDate(date)}
+                className="rounded-md border-0"
+                modifiers={{
+                  hasMovement: (date) => !!movementCountsByDay[format(date, "yyyy-MM-dd")]
+                }}
+                modifiersClassNames={{
+                  hasMovement: "font-bold text-primary underline decoration-2 underline-offset-4"
+                }}
+              />
+            </CardContent>
+          </Card>
+
+          {/* Daily Summary */}
+          <div className="lg:col-span-8 space-y-4">
+            <Card className="border-slate-200 shadow-sm overflow-hidden">
+              <CardHeader className="bg-slate-50/50 border-b border-slate-100 flex flex-row items-center justify-between py-4">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Plane className="w-5 h-5 text-primary" />
+                  Movements on {format(selectedDate, "MMMM do, yyyy")}
+                </CardTitle>
+                <Badge variant="outline" className="bg-white border-slate-200">
+                  {dailyMovements.length} Total
+                </Badge>
+              </CardHeader>
+              <CardContent className="p-0">
+                <ScrollArea className="h-[500px]">
+                  <AnimatePresence mode="wait">
+                    {dailyMovements.length === 0 ? (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="flex flex-col items-center justify-center py-20 text-slate-400"
+                      >
+                        <Plane className="w-12 h-12 mb-3 opacity-20" />
+                        <p>No movements recorded for this date.</p>
+                      </motion.div>
+                    ) : (
+                      <div className="divide-y divide-slate-100">
+                        {dailyMovements.map((flight) => (
+                          <motion.div
+                            key={flight.id}
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="p-4 hover:bg-slate-50/50 transition-colors"
+                          >
+                            <div className="flex items-center justify-between mb-2">
+                              <div className="flex items-center gap-3">
+                                <span className="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-1 rounded">
+                                  {flight.aircraftReg}
+                                </span>
+                                <Badge variant="secondary" className="text-[10px] uppercase tracking-wider">
+                                  {flight.flightType}
+                                </Badge>
+                              </div>
+                              <div className="text-xs font-mono text-slate-500">
+                                {format(new Date(flight.departureTime), "HH:mm")} - {format(new Date(flight.arrivalTime), "HH:mm")}
+                              </div>
+                            </div>
+                            <div className="flex items-center justify-between text-sm">
+                              <div className="text-slate-600 font-medium">
+                                Pilot: {flight.pilotName}
+                              </div>
+                              <div className="text-slate-400">
+                                {flight.soulsOnBoard} SOB
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    )}
+                  </AnimatePresence>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}

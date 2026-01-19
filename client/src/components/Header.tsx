@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Plane, LayoutDashboard, PlusCircle } from "lucide-react";
+import { Plane, LayoutDashboard, PlusCircle, History } from "lucide-react";
 
 export function Header() {
   const [location] = useLocation();
@@ -37,6 +37,16 @@ export function Header() {
             <LayoutDashboard className="w-4 h-4" />
             <span className="hidden sm:inline">Ops Board</span>
             <span className="sm:hidden">Ops</span>
+          </Link>
+
+          <Link href="/history" className={`
+            px-3 sm:px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2
+            ${location === '/history' 
+              ? 'bg-slate-100 text-primary' 
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'}
+          `}>
+            <History className="w-4 h-4" />
+            <span className="hidden sm:inline">History</span>
           </Link>
         </nav>
       </div>
