@@ -110,7 +110,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel>Pilot Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="Capt. John Doe" className="h-12 text-lg" {...field} />
+                              <Input placeholder="" className="h-12 text-lg" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -148,10 +148,10 @@ export default function Home() {
                         name="aircraftReg"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Tail Number</FormLabel>
+                            <FormLabel>Aircraft Registration</FormLabel>
                             <FormControl>
                               <Input 
-                                placeholder="N123AB" 
+                                placeholder="G-ABCD" 
                                 className="h-12 text-lg font-mono uppercase placeholder:normal-case" 
                                 {...field} 
                                 onChange={e => field.onChange(e.target.value.toUpperCase())}
