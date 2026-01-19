@@ -226,7 +226,7 @@ export default function Home() {
                         </>
                       ) : (
                         <>
-                          Submit Flight Plan <ArrowRight className="ml-2 h-5 w-5" />
+                          Submit Details <ArrowRight className="ml-2 h-5 w-5" />
                         </>
                       )}
                     </Button>
