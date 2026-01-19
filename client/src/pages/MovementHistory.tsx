@@ -80,7 +80,7 @@ export default function MovementHistory() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold text-slate-900">Movement History</h1>
-            <p className="text-slate-500">Historical logs of all aircraft movements at Wickenby Aerodrome.</p>
+            <p className="text-slate-500">Wickenby Aerodrome Home-Based Aircraft Movements</p>
           </div>
           <Button 
             onClick={exportToExcel} 
