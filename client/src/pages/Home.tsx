@@ -74,8 +74,8 @@ export default function Home() {
     const arrHH = data.arrivalTimeStr.substring(0, 2);
     const arrMM = data.arrivalTimeStr.substring(2, 4);
 
-    const departureTime = new Date(`${data.departureDate}T${depHH}:${depMM}:00`);
-    const arrivalTime = new Date(`${data.arrivalDate}T${arrHH}:${arrMM}:00`);
+    const departureTime = new Date(`${data.departureDate}T${depHH}:${depMM}:00`).toISOString();
+    const arrivalTime = new Date(`${data.arrivalDate}T${arrHH}:${arrMM}:00`).toISOString();
 
     // Save details for next time
     localStorage.setItem(STORAGE_KEY, JSON.stringify({

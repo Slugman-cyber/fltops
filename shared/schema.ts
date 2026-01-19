@@ -14,7 +14,10 @@ export const flights = pgTable("flights", {
   status: text("status").notNull().default("Scheduled"), // Scheduled, In Flight, Arrived
 });
 
-export const insertFlightSchema = createInsertSchema(flights).omit({ id: true });
+export const insertFlightSchema = createInsertSchema(flights, {
+  departureTime: z.string().transform((str) => new Date(str)),
+  arrivalTime: z.string().transform((str) => new Date(str)),
+}).omit({ id: true });
 
 export type Flight = typeof flights.$inferSelect;
 export type InsertFlight = z.infer<typeof insertFlightSchema>;
