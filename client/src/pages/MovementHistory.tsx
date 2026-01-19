@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Header } from "@/components/Header";
 import { useFlights } from "@/hooks/use-flights";
 import { Calendar } from "@/components/ui/calendar";
@@ -10,10 +10,18 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { DateRange } from "react-day-picker";
+import { useLocation } from "wouter";
 import * as XLSX from "xlsx";
 
 export default function MovementHistory() {
+  const [, setLocation] = useLocation();
   const { data: flights, isLoading } = useFlights();
+
+  useEffect(() => {
+    if (sessionStorage.getItem("ops_auth") !== "true") {
+      setLocation("/");
+    }
+  }, [setLocation]);
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: new Date(),
     to: new Date(),

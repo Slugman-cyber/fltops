@@ -6,6 +6,7 @@ import { format, isPast, differenceInMinutes, parseISO } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plane, Calendar, Phone, Trash2, ArrowRight, CheckCircle, Clock, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -40,9 +41,16 @@ function LiveClock() {
 }
 
 export default function OpsDashboard() {
+  const [, setLocation] = useLocation();
   const { data: flights, isLoading, error } = useFlights();
   const updateStatus = useUpdateFlightStatus();
   const deleteFlight = useDeleteFlight();
+
+  useEffect(() => {
+    if (sessionStorage.getItem("ops_auth") !== "true") {
+      setLocation("/");
+    }
+  }, [setLocation]);
 
   // Sort: Earliest ETD first
   const sortedFlights = useMemo(() => {
