@@ -17,14 +17,20 @@ import { format } from "date-fns";
 const STORAGE_KEY = "wickenby_pilot_details";
 
 // Schema refinement for client-side validation logic
-// We need to handle datetime inputs which return strings
-const formSchema = insertFlightSchema.extend({
-  departureTime: z.string().transform(str => new Date(str)),
-  arrivalTime: z.string().transform(str => new Date(str)),
+const formSchema = z.object({
+  pilotName: z.string().min(1, "Name is required"),
+  pilotPhone: z.string().min(1, "Phone is required"),
+  aircraftReg: z.string().min(1, "Registration is required"),
+  flightType: z.string(),
   soulsOnBoard: z.coerce.number().min(1, "At least 1 soul required"),
+  departureDate: z.string(),
+  departureTimeStr: z.string().regex(/^([01]\d|2[0-3])[0-5]\d$/, "Time must be HHMM format (e.g. 1000)"),
+  arrivalDate: z.string(),
+  arrivalTimeStr: z.string().regex(/^([01]\d|2[0-3])[0-5]\d$/, "Time must be HHMM format (e.g. 1430)"),
+  status: z.string().default("Scheduled"),
 });
 
-type FormValues = z.input<typeof formSchema>;
+type FormValues = z.infer<typeof formSchema>;
 
 export default function Home() {
   const [, setLocation] = useLocation();
@@ -39,9 +45,10 @@ export default function Home() {
       flightType: "Local",
       soulsOnBoard: 1,
       status: "Scheduled",
-      // Set defaults for datetime inputs to current time string format YYYY-MM-DDThh:mm
-      departureTime: format(new Date(), "yyyy-MM-dd'T'HH:mm"),
-      arrivalTime: format(new Date(Date.now() + 3600000), "yyyy-MM-dd'T'HH:mm"), // +1 hour
+      departureDate: format(new Date(), "yyyy-MM-dd"),
+      departureTimeStr: format(new Date(), "HHmm"),
+      arrivalDate: format(new Date(), "yyyy-MM-dd"),
+      arrivalTimeStr: format(new Date(Date.now() + 3600000), "HHmm"),
     },
   });
 
@@ -61,6 +68,15 @@ export default function Home() {
   }, [form]);
 
   const onSubmit = (data: FormValues) => {
+    // Combine date and time
+    const depHH = data.departureTimeStr.substring(0, 2);
+    const depMM = data.departureTimeStr.substring(2, 4);
+    const arrHH = data.arrivalTimeStr.substring(0, 2);
+    const arrMM = data.arrivalTimeStr.substring(2, 4);
+
+    const departureTime = new Date(`${data.departureDate}T${depHH}:${depMM}:00`);
+    const arrivalTime = new Date(`${data.arrivalDate}T${arrHH}:${arrMM}:00`);
+
     // Save details for next time
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       pilotName: data.pilotName,
@@ -68,7 +84,18 @@ export default function Home() {
       aircraftReg: data.aircraftReg,
     }));
 
-    createFlight.mutate(data as any, {
+    const flightData = {
+      pilotName: data.pilotName,
+      pilotPhone: data.pilotPhone,
+      aircraftReg: data.aircraftReg,
+      flightType: data.flightType,
+      soulsOnBoard: data.soulsOnBoard,
+      departureTime,
+      arrivalTime,
+      status: data.status,
+    };
+
+    createFlight.mutate(flightData as any, {
       onSuccess: () => {
         setLocation("/ops");
       },
@@ -205,37 +232,69 @@ export default function Home() {
                   <div className="h-px bg-slate-100" />
 
                   {/* Section: Timing */}
-                  <div className="space-y-4">
+                  <div className="space-y-6">
                     <h3 className="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                       <Calendar className="w-4 h-4" /> Flight Schedule
                     </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="departureTime"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Estimated Departure (ETD)</FormLabel>
-                            <FormControl>
-                              <Input type="datetime-local" className="h-12 text-lg font-mono" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="arrivalTime"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Estimated Arrival (ETA)</FormLabel>
-                            <FormControl>
-                              <Input type="datetime-local" className="h-12 text-lg font-mono" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                    
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="departureDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Departure Date (ETD)</FormLabel>
+                              <FormControl>
+                                <Input type="date" className="h-12 text-lg font-mono" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="departureTimeStr"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Departure Time (HHMM)</FormLabel>
+                              <FormControl>
+                                <Input placeholder="1000" className="h-12 text-lg font-mono" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="arrivalDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Arrival Date (ETA)</FormLabel>
+                              <FormControl>
+                                <Input type="date" className="h-12 text-lg font-mono" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="arrivalTimeStr"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Arrival Time (HHMM)</FormLabel>
+                              <FormControl>
+                                <Input placeholder="1430" className="h-12 text-lg font-mono" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                     </div>
                   </div>
 
