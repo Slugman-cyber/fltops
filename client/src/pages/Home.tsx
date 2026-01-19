@@ -63,7 +63,6 @@ export default function Home() {
         >
           <div className="text-center space-y-2 mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Wickenby Aerodrome Booking Out</h1>
-            <p className="text-slate-500 text-lg">File your flight plan with Flight Ops.</p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
