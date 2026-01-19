@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useEffect } from "react";
 import { insertFlightSchema, type InsertFlight } from "@shared/schema";
 import { useCreateFlight } from "@/hooks/use-flights";
 import { Header } from "@/components/Header";
@@ -12,6 +13,8 @@ import { useLocation } from "wouter";
 import { Plane, Calendar, User, Phone, Users, ArrowRight, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+
+const STORAGE_KEY = "wickenby_pilot_details";
 
 // Schema refinement for client-side validation logic
 // We need to handle datetime inputs which return strings
@@ -42,7 +45,29 @@ export default function Home() {
     },
   });
 
+  // Load saved details on mount
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const details = JSON.parse(saved);
+        if (details.pilotName) form.setValue("pilotName", details.pilotName);
+        if (details.pilotPhone) form.setValue("pilotPhone", details.pilotPhone);
+        if (details.aircraftReg) form.setValue("aircraftReg", details.aircraftReg);
+      } catch (e) {
+        console.error("Failed to load saved details", e);
+      }
+    }
+  }, [form]);
+
   const onSubmit = (data: FormValues) => {
+    // Save details for next time
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      pilotName: data.pilotName,
+      pilotPhone: data.pilotPhone,
+      aircraftReg: data.aircraftReg,
+    }));
+
     createFlight.mutate(data as any, {
       onSuccess: () => {
         setLocation("/ops");
