@@ -1,18 +1,23 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const flights = pgTable("flights", {
+  id: serial("id").primaryKey(),
+  pilotName: text("pilot_name").notNull(),
+  pilotPhone: text("pilot_phone").notNull(),
+  aircraftReg: text("aircraft_reg").notNull(), // Tail Number
+  flightType: text("flight_type").notNull(), // Local, Cross Country, Training
+  soulsOnBoard: integer("souls_on_board").notNull(),
+  departureTime: timestamp("departure_time").notNull(), // ETD
+  arrivalTime: timestamp("arrival_time").notNull(), // ETA
+  status: text("status").notNull().default("Scheduled"), // Scheduled, In Flight, Arrived
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
+export const insertFlightSchema = createInsertSchema(flights).omit({ id: true });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type Flight = typeof flights.$inferSelect;
+export type InsertFlight = z.infer<typeof insertFlightSchema>;
+
+export type CreateFlightRequest = InsertFlight;
+export type UpdateFlightStatusRequest = { status: string };
