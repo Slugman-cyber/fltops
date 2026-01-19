@@ -3,34 +3,63 @@ import { Header } from "@/components/Header";
 import { useFlights } from "@/hooks/use-flights";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval } from "date-fns";
-import { Plane, Calendar as CalendarIcon, History, ChevronLeft, ChevronRight } from "lucide-react";
+import { format, isSameDay, startOfMonth, endOfMonth, eachDayOfInterval, isWithinInterval } from "date-fns";
+import { Plane, Calendar as CalendarIcon, History, FileDown, Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion, AnimatePresence } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import { DateRange } from "react-day-picker";
+import * as XLSX from "xlsx";
 
 export default function MovementHistory() {
   const { data: flights, isLoading } = useFlights();
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({
+    from: new Date(),
+    to: new Date(),
+  });
 
   const dailyMovements = useMemo(() => {
-    if (!flights) return [];
-    return flights.filter(f => 
-      isSameDay(new Date(f.departureTime), selectedDate) || 
-      isSameDay(new Date(f.arrivalTime), selectedDate)
-    ).sort((a, b) => new Date(a.departureTime).getTime() - new Date(b.departureTime).getTime());
-  }, [flights, selectedDate]);
+    if (!flights || !dateRange?.from) return [];
+    
+    return flights.filter(f => {
+      const depDate = new Date(f.departureTime);
+      if (dateRange.to) {
+        return isWithinInterval(depDate, { start: dateRange.from!, end: dateRange.to });
+      }
+      return isSameDay(depDate, dateRange.from!);
+    }).sort((a, b) => new Date(a.departureTime).getTime() - new Date(b.departureTime).getTime());
+  }, [flights, dateRange]);
+
+  const exportToExcel = () => {
+    if (dailyMovements.length === 0) return;
+
+    const data = dailyMovements.map(f => ({
+      "Date": format(new Date(f.departureTime), "yyyy-MM-dd"),
+      "Registration": f.aircraftReg,
+      "Pilot": f.pilotName,
+      "Phone": f.pilotPhone,
+      "Type": f.flightType,
+      "SOB": f.soulsOnBoard,
+      "Departure": format(new Date(f.departureTime), "HH:mm"),
+      "Arrival": format(new Date(f.arrivalTime), "HH:mm"),
+      "Status": f.status
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(data);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Movements");
+    
+    const fileName = `Wickenby_Movements_${format(dateRange?.from || new Date(), "yyyy-MM-dd")}${dateRange?.to ? `_to_${format(dateRange.to, "yyyy-MM-dd")}` : ""}.xlsx`;
+    XLSX.writeFile(workbook, fileName);
+  };
 
   const movementCountsByDay = useMemo(() => {
     if (!flights) return {};
     const counts: Record<string, number> = {};
     flights.forEach(f => {
       const depDate = format(new Date(f.departureTime), "yyyy-MM-dd");
-      const arrDate = format(new Date(f.arrivalTime), "yyyy-MM-dd");
       counts[depDate] = (counts[depDate] || 0) + 1;
-      if (depDate !== arrDate) {
-        counts[arrDate] = (counts[arrDate] || 0) + 1;
-      }
     });
     return counts;
   }, [flights]);
@@ -48,9 +77,19 @@ export default function MovementHistory() {
     <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
       <Header />
       <main className="flex-1 max-w-7xl mx-auto w-full p-4 md:p-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900">Movement History</h1>
-          <p className="text-slate-500">Historical logs of all aircraft movements at Wickenby Aerodrome.</p>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-slate-900">Movement History</h1>
+            <p className="text-slate-500">Historical logs of all aircraft movements at Wickenby Aerodrome.</p>
+          </div>
+          <Button 
+            onClick={exportToExcel} 
+            disabled={dailyMovements.length === 0}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 h-12 px-6 shadow-lg shadow-emerald-600/20"
+          >
+            <FileDown className="w-5 h-5" />
+            Export Excel
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -59,14 +98,14 @@ export default function MovementHistory() {
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center gap-2">
                 <CalendarIcon className="w-5 h-5 text-primary" />
-                Select Date
+                Select Date Range
               </CardTitle>
             </CardHeader>
             <CardContent>
               <Calendar
-                mode="single"
-                selected={selectedDate}
-                onSelect={(date) => date && setSelectedDate(date)}
+                mode="range"
+                selected={dateRange}
+                onSelect={setDateRange}
                 className="rounded-md border-0"
                 modifiers={{
                   hasMovement: (date) => !!movementCountsByDay[format(date, "yyyy-MM-dd")]
@@ -78,13 +117,17 @@ export default function MovementHistory() {
             </CardContent>
           </Card>
 
-          {/* Daily Summary */}
+          {/* Summary Area */}
           <div className="lg:col-span-8 space-y-4">
             <Card className="border-slate-200 shadow-sm overflow-hidden">
               <CardHeader className="bg-slate-50/50 border-b border-slate-100 flex flex-row items-center justify-between py-4">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Plane className="w-5 h-5 text-primary" />
-                  Movements on {format(selectedDate, "MMMM do, yyyy")}
+                  {dateRange?.from && dateRange?.to ? (
+                    isSameDay(dateRange.from, dateRange.to) 
+                      ? `Movements on ${format(dateRange.from, "MMMM do, yyyy")}`
+                      : `Movements from ${format(dateRange.from, "MMM do")} to ${format(dateRange.to, "MMM do")}`
+                  ) : "Select a range"}
                 </CardTitle>
                 <Badge variant="outline" className="bg-white border-slate-200">
                   {dailyMovements.length} Total
