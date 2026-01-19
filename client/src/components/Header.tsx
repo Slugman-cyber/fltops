@@ -12,8 +12,8 @@ export function Header() {
             <Plane className="w-6 h-6 text-white transform -rotate-45 mt-1" />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-lg leading-none tracking-tight text-slate-900">SKYPORT</span>
-            <span className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Flight Ops</span>
+            <span className="font-bold text-lg leading-none tracking-tight text-slate-900 uppercase">Wickenby Aerodrome</span>
+            <span className="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Operations</span>
           </div>
         </Link>
 
