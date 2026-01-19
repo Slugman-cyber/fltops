@@ -152,7 +152,7 @@ export default function Home() {
                             <FormControl>
                               <div className="relative">
                                 <Phone className="absolute left-3 top-3.5 h-5 w-5 text-slate-400" />
-                                <Input placeholder="+1 (555) 000-0000" className="pl-10 h-12 text-lg font-mono" {...field} />
+                                <Input placeholder="07123 456789" className="pl-10 h-12 text-lg font-mono" {...field} />
                               </div>
                             </FormControl>
                             <FormMessage />
