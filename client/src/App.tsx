@@ -8,8 +8,6 @@ import Home from "@/pages/Home";
 import OpsDashboard from "@/pages/OpsDashboard";
 import MovementHistory from "@/pages/MovementHistory";
 
-import MovementHistory from "@/pages/MovementHistory";
-
 function Router() {
   return (
     <Switch>
