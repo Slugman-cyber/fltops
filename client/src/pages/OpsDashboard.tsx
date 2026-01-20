@@ -221,7 +221,7 @@ export default function OpsDashboard() {
                       {/* Actions */}
                       <div className="flex items-center gap-3 lg:border-l lg:border-slate-100 lg:pl-6 pt-4 lg:pt-0 border-t border-slate-100 lg:border-t-0 mt-2 lg:mt-0 justify-end">
                         
-                        {flight.status === "Scheduled" && (
+                        {flight.status !== "Cancelled" && flight.status === "Scheduled" && (
                           <Button 
                             size="sm" 
                             className="bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-lg shadow-amber-500/20"
@@ -240,6 +240,18 @@ export default function OpsDashboard() {
                             disabled={updateStatus.isPending}
                           >
                             <CheckCircle className="w-4 h-4 mr-2" /> Arrive
+                          </Button>
+                        )}
+
+                        {flight.status === "Scheduled" && (
+                          <Button 
+                            variant="ghost" 
+                            size="sm"
+                            className="text-red-500 hover:text-red-700 hover:bg-red-50"
+                            onClick={() => handleStatusChange(flight.id, "Cancelled")}
+                            disabled={updateStatus.isPending}
+                          >
+                            Cancel
                           </Button>
                         )}
 

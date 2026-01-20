@@ -11,7 +11,7 @@ export const flights = pgTable("flights", {
   soulsOnBoard: integer("souls_on_board").notNull(),
   departureTime: timestamp("departure_time").notNull(), // ETD
   arrivalTime: timestamp("arrival_time").notNull(), // ETA
-  status: text("status").notNull().default("Scheduled"), // Scheduled, In Flight, Arrived
+  status: text("status").notNull().default("Scheduled"), // Scheduled, In Flight, Arrived, Cancelled
 });
 
 export const insertFlightSchema = createInsertSchema(flights, {

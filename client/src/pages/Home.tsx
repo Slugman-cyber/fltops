@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { insertFlightSchema, type InsertFlight } from "@shared/schema";
 import { useCreateFlight } from "@/hooks/use-flights";
 import { Header } from "@/components/Header";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { Plane, Calendar, User, Phone, Users, ArrowRight, Loader2 } from "lucide-react";
+import { Plane, Calendar, User, Phone, Users, ArrowRight, Loader2, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 
@@ -67,6 +67,8 @@ export default function Home() {
     }
   }, [form]);
 
+  const [isSuccess, setIsSuccess] = useState(false);
+
   const onSubmit = (data: FormValues) => {
     // Combine date and time
     const depHH = data.departureTimeStr.substring(0, 2);
@@ -97,7 +99,7 @@ export default function Home() {
 
     createFlight.mutate(flightData as any, {
       onSuccess: () => {
-        setLocation("/ops");
+        setIsSuccess(true);
       },
     });
   };
@@ -113,17 +115,50 @@ export default function Home() {
           transition={{ duration: 0.5 }}
           className="space-y-6"
         >
-          <div className="text-center space-y-2 mb-8">
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Wickenby Aerodrome</h1>
-            <p className="text-slate-500 text-lg">Flight Notification [Home Based Aircraft]</p>
-          </div>
+          {isSuccess ? (
+            <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden p-8 text-center space-y-6">
+              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
+                <CheckCircle className="w-8 h-8 text-emerald-600" />
+              </div>
+              <div>
+                <h3 className="text-2xl font-bold text-slate-900 mb-2">Flight Filed Successfully</h3>
+                <p className="text-slate-500">Your flight notification has been sent to operations.</p>
+              </div>
+              <div className="flex flex-col gap-3 pt-4">
+                <Button 
+                  className="w-full h-12 text-lg font-bold"
+                  onClick={() => setIsSuccess(false)}
+                >
+                  File Another Flight
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full h-12 text-red-600 border-red-100 hover:bg-red-50 hover:text-red-700 font-bold"
+                  onClick={() => {
+                    // Logic for pilots to see their active flights could go here
+                    // For now, redirect to home or show a message
+                    setIsSuccess(false);
+                    form.reset();
+                  }}
+                >
+                  Cancel Notification
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="text-center space-y-2 mb-8">
+                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Wickenby Aerodrome</h1>
+                <p className="text-slate-500 text-lg">Flight Notification [Home Based Aircraft]</p>
+              </div>
 
-          <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
-            <div className="h-2 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400" />
-            
-            <div className="p-6 md:p-8">
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+              <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-slate-200 overflow-hidden">
+                <div className="h-2 bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400" />
+                
+                <div className="p-6 md:p-8">
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                      {/* ... rest of the form ... */}
                   
                   {/* Section: Pilot Info */}
                   <div className="space-y-4">
