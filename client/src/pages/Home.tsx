@@ -355,8 +355,10 @@ export default function Home() {
               </Form>
             </div>
           </div>
-        </motion.div>
-      </main>
-    </div>
-  );
+        </>
+      )}
+    </motion.div>
+  </main>
+</div>
+);
 }
