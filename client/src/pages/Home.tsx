@@ -241,6 +241,7 @@ export default function Home() {
                               </FormControl>
                               <SelectContent>
                                 <SelectItem value="Local">Local</SelectItem>
+                                <SelectItem value="Land Away">Land Away</SelectItem>
                                 <SelectItem value="Cross Country">Cross Country</SelectItem>
                                 <SelectItem value="Training">Training</SelectItem>
                               </SelectContent>
