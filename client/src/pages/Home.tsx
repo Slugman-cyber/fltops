@@ -27,6 +27,7 @@ const formSchema = z.object({
   departureTimeStr: z.string().regex(/^([01]\d|2[0-3])[0-5]\d$/, "Time must be HHMM format (e.g. 1000)"),
   arrivalDate: z.string(),
   arrivalTimeStr: z.string().regex(/^([01]\d|2[0-3])[0-5]\d$/, "Time must be HHMM format (e.g. 1430)"),
+  destination: z.string().min(1, "Destination is required"),
   status: z.string().default("Scheduled"),
 });
 
@@ -49,6 +50,7 @@ export default function Home() {
       departureTimeStr: format(new Date(), "HHmm"),
       arrivalDate: format(new Date(), "yyyy-MM-dd"),
       arrivalTimeStr: format(new Date(Date.now() + 3600000), "HHmm"),
+      destination: "Wickenby",
     },
   });
 
@@ -94,6 +96,7 @@ export default function Home() {
       soulsOnBoard: data.soulsOnBoard,
       departureTime,
       arrivalTime,
+      destination: data.destination,
       status: data.status,
     };
 
@@ -296,6 +299,19 @@ export default function Home() {
                               <FormLabel>Departure Time (HHMM)</FormLabel>
                               <FormControl>
                                 <Input placeholder="1000" className="h-12 text-lg font-mono" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="destination"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Destination</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Wickenby" className="h-12 text-lg" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>

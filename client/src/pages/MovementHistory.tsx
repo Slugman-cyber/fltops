@@ -47,6 +47,7 @@ export default function MovementHistory() {
       "Registration": f.aircraftReg,
       "Pilot": f.pilotName,
       "Phone": f.pilotPhone,
+      "Destination": (f as any).destination || "Wickenby",
       "Type": f.flightType,
       "SOB": f.soulsOnBoard,
       "Departure": format(new Date(f.departureTime), "HH:mm"),

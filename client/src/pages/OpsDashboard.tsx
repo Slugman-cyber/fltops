@@ -171,7 +171,7 @@ export default function OpsDashboard() {
                             </div>
                             <div>
                               <div className="font-mono font-bold text-lg text-slate-900">{flight.aircraftReg}</div>
-                              <div className="text-xs text-slate-500 font-medium">{flight.flightType} • {flight.soulsOnBoard} SOB</div>
+                              <div className="text-xs text-slate-500 font-medium">To: {flight.destination} • {flight.flightType} • {flight.soulsOnBoard} SOB</div>
                             </div>
                           </div>
                         </div>
